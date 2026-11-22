@@ -14,14 +14,15 @@ CREATE TABLE player (
     player_position text NOT NULL CHECK (player_position IN ('GK', 'DF', 'MF', 'FW')),
     jersey_num integer NOT NULL CHECK (jersey_num > 0),
     date_of_birth date,
-    team_id text NOT NULL REFERENCES team (fifa_code)
+    team_fifa text NOT NULL REFERENCES team (fifa_code),
+    UNIQUE (team_fifa, jersey_num)
 );
 
 CREATE TABLE stadium (
-    stadium_id serial PRIMARY KEY,
     stadium_name text NOT NULL,
     city text NOT NULL,
-    capacity integer NOT NULL
+    capacity integer,
+    PRIMARY KEY (stadium_name, city)
 );
 
 CREATE TABLE football_match (
@@ -32,7 +33,9 @@ CREATE TABLE football_match (
     team1_f_score integer NOT NULL CHECK (team1_f_score >= 0),
     team2_f_score integer NOT NULL CHECK (team2_f_score >= 0),
     match_round text NOT NULL,
-    stadium_id integer REFERENCES stadium (stadium_id)
+    stadium_name text NOT NULL,
+    city text NOT NULL,
+    FOREIGN KEY (stadium_name, city) REFERENCES stadium (stadium_name, city)
 );
 
 CREATE TABLE extraresults (
@@ -49,10 +52,10 @@ CREATE TABLE extraresults (
 );
 
 CREATE TABLE plays_in (
-  team_id text REFERENCES team(fifa_code),
+  team_fifa text REFERENCES team(fifa_code),
   match_id integer REFERENCES football_match(match_id),
   team_number integer NOT NULL CHECK (team_number IN (1, 2)),
-  PRIMARY KEY (team_id, match_id),
+  PRIMARY KEY (team_fifa, match_id),
   UNIQUE (match_id, team_number)
 );
 
