@@ -3,8 +3,7 @@
 CREATE SCHEMA worldcup;
 SET search_path TO worldcup, public;
 CREATE TABLE team (
-    fifa_code text PRIMARY KEY,
-    team_name    text NOT NULL,
+    team_name    text PRIMARY KEY,
     team_group   text NOT NULL CHECK (team_group IN ('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'))
 );
 
@@ -14,8 +13,8 @@ CREATE TABLE player (
     player_position text NOT NULL CHECK (player_position IN ('GK', 'DF', 'MF', 'FW')),
     jersey_num integer NOT NULL CHECK (jersey_num > 0),
     date_of_birth date,
-    team_fifa text NOT NULL REFERENCES team (fifa_code),
-    UNIQUE (team_fifa, jersey_num)
+    team_name text NOT NULL REFERENCES team (team_name),
+    UNIQUE (team_name, jersey_num)
 );
 
 CREATE TABLE stadium (
@@ -52,29 +51,30 @@ CREATE TABLE extraresults (
 );
 
 CREATE TABLE plays_in (
-  team_fifa text REFERENCES team(fifa_code),
+  team_name text REFERENCES team(team_name),
   match_id integer REFERENCES football_match(match_id),
   team_number integer NOT NULL CHECK (team_number IN (1, 2)),
-  PRIMARY KEY (team_fifa, match_id),
+  PRIMARY KEY (team_name, match_id),
   UNIQUE (match_id, team_number)
-);
-
-CREATE TABLE football_card (
-  card_num INTEGER,
-  match_id integer REFERENCES football_match(match_id),
-  card_type TEXT NOT NULL,
-  card_minute TEXT NOT NULL,
-  player_id integer NOT NULL REFERENCES player(player_id),
-  PRIMARY KEY (match_id, card_num)
 );
 
 CREATE TABLE goal (
   goal_num INTEGER,
   match_id integer REFERENCES football_match(match_id),
   goal_minute TEXT NOT NULL,
-  type TEXT NOT NULL,
+  goal_type TEXT NOT NULL,
   player_id integer NOT NULL REFERENCES player(player_id),
   PRIMARY KEY (match_id, goal_num)
 );
 
 -- DROP SCHEMA IF EXISTS worldcup CASCADE;
+
+-- TRUNCATE TABLE
+--     worldcup.goal,
+--     worldcup.extraresults,
+--     worldcup.plays_in,
+--     worldcup.football_match,
+--     worldcup.player,
+--     worldcup.stadium,
+--     worldcup.team
+-- RESTART IDENTITY CASCADE;
