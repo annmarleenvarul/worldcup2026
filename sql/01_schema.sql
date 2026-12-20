@@ -78,3 +78,29 @@ CREATE TABLE goal (
 --     worldcup.stadium,
 --     worldcup.team
 -- RESTART IDENTITY CASCADE;
+
+
+-- TESTS
+BEGIN TRANSACTION;
+INSERT INTO team (team_name, team_group)
+VALUES ('Test Team', 'Z');
+ROLLBACK;
+
+BEGIN TRANSACTION;
+INSERT INTO player (player_name, player_position, jersey_num, team_name)
+VALUES ('Test Player', 'FW', 99, 'Nonexistent Team');
+ROLLBACK;
+
+
+BEGIN TRANSACTION;
+INSERT INTO player (player_name, player_position, jersey_num, team_name)
+SELECT 'Test Player', player_position, jersey_num, team_name
+FROM player
+LIMIT 1;
+ROLLBACK;
+
+BEGIN TRANSACTION;
+INSERT INTO team (team_name, team_group)
+VALUES ('Test Team', NULL);
+ROLLBACK;
+

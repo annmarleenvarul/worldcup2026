@@ -30,6 +30,7 @@ FROM team
 WHERE team_group = 'A';
 
 -- Which matches ended in a draw?
+EXPLAIN ANALYZE
 SELECT match_id, match_date, stadium_name, city
 FROM football_match as f
 WHERE team1_f_score = team2_f_score
@@ -38,6 +39,15 @@ AND NOT EXISTS (
     FROM extraresults as e
     WHERE f.match_id = e.match_id
 );
+
+EXPLAIN ANALYZE
+SELECT f.match_id, match_date, stadium_name, city
+FROM football_match AS f
+LEFT JOIN extraresults AS e
+    ON f.match_id = e.match_id
+WHERE f.team1_f_score = f.team2_f_score
+AND e.match_id IS NULL;
+
 
 -- Which teams scored at least 10 goals during the tournament?
 SELECT team_name, SUM(goals_scored) AS total_goals
